@@ -33,12 +33,57 @@ import '../widgets/book_card.dart';
 class BooksListScreen extends StatelessWidget {
   const BooksListScreen({super.key});
 
+  void _loadBooks(BuildContext context, BooksState state) {
+    if (state.status == BooksStatus.initial) {
+      context.read<BooksCubit>().loadBooks();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // TODO: Implement this screen
-    return const Scaffold(
-      body: Center(
-        child: Text('Task 4: Implement BooksListScreen'),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Books'),
+        backgroundColor: Colors.blue.shade700,
+        foregroundColor: Colors.white,
+      ),
+      body: BlocBuilder<BooksCubit, BooksState>(
+        builder: (BuildContext context, state) {
+          if (state.status == BooksStatus.initial) {
+            _loadBooks(context, state);
+            return SizedBox.shrink();
+          } else if (state.status == BooksStatus.loading) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (state.status == BooksStatus.error) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.errorMessage ?? 'Something went wrong',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () => context.read<BooksCubit>().loadBooks(),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          } else {
+            return ListView.builder(
+              itemCount: state.books.length,
+              itemBuilder: (context, index) {
+                final book = state.books[index];
+                return BookCard(book: book);
+              },
+            );
+          }
+        },
       ),
     );
   }

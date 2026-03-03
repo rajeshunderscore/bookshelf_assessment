@@ -1,3 +1,4 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 // ignore_for_file: unused_import
 import 'package:equatable/equatable.dart';
 
@@ -27,3 +28,31 @@ import '../data/models/book_model.dart';
 // TODO: Implement BooksStatus enum
 
 // TODO: Implement BooksState class
+enum BooksStatus { initial, loading, loaded, error }
+
+class BooksState extends Equatable {
+  final BooksStatus status;
+  final List<BookModel> books;
+  final String? errorMessage;
+
+  const BooksState({
+    this.status = BooksStatus.initial,
+    this.books = const [],
+    this.errorMessage,
+  });
+
+  BooksState copyWith({
+    BooksStatus? status,
+    List<BookModel>? products,
+    String? errorMessage,
+  }) {
+    return BooksState(
+      status: status ?? this.status,
+      books: products ?? this.books,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
+  }
+
+  @override
+  List<Object?> get props => [status, books, errorMessage];
+}

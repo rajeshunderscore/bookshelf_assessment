@@ -1,4 +1,7 @@
 // ignore_for_file: unused_import
+import 'package:bookshelf_assessment/features/books/data/models/book_model.dart';
+import 'package:bookshelf_assessment/features/books/data/repositories/books_repository.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/repositories/books_repository.dart';
@@ -32,3 +35,43 @@ import 'books_state.dart';
 // ─── YOUR CODE BELOW ───
 
 // TODO: Implement BooksCubit class
+
+class BooksCubit extends Cubit<BooksState> {
+  final BooksRepository _repository;
+
+  BooksCubit(this._repository) : super(const BooksState());
+
+  Future<void> loadBooks() async {
+    emit(state.copyWith(status: BooksStatus.loading));
+
+    final (products, error) = await _repository.getBooks();
+
+    if (products != null) {
+      emit(state.copyWith(status: BooksStatus.loaded, products: products));
+    } else {
+      emit(
+        state.copyWith(
+          status: BooksStatus.error,
+          errorMessage: 'Failed to load products',
+        ),
+      );
+    }
+  }
+
+  Future<List<BookModel>?> searchBooks(String query) async {
+    emit(state.copyWith(status: BooksStatus.loading));
+
+    final products = await _repository.searchBooks(query);
+
+    if (products != null) {
+      emit(state.copyWith(status: BooksStatus.loaded, products: products));
+    } else {
+      emit(
+        state.copyWith(
+          status: BooksStatus.error,
+          errorMessage: 'Search failed',
+        ),
+      );
+    }
+  }
+}
