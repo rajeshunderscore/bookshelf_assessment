@@ -32,13 +32,53 @@ import '../widgets/book_card.dart';
 
 class BooksListScreen extends StatelessWidget {
   const BooksListScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement this screen
-    return const Scaffold(
-      body: Center(
-        child: Text('Task 4: Implement BooksListScreen'),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Books'),
+      ),
+      body: BlocBuilder<BooksCubit, BooksState>(
+        builder: (context, state) {
+          if (state.status == BooksStatus.initial) {
+            context.read<BooksCubit>().loadBooks();
+            return const SizedBox.shrink();
+          }
+          if (state.status == BooksStatus.loading) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+          if (state.status == BooksStatus.error) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min, 
+                children: [
+                  Text(state.errorMessage ?? 'An error occurred'),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () => context.read<BooksCubit>().loadBooks(),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          }
+          if (state.status == BooksStatus.loaded) {
+            if (state.books.isEmpty) {
+              return const Center(
+                child: Text('Task 4: Implement BooksListScreen'),
+              );
+            }
+            return ListView.builder(
+            itemCount: state.books.length,
+            itemBuilder: (context, index) {
+              final book = state.books[index];
+              return BookCard(book: book);
+            },
+          );
+          }return const SizedBox.shrink();
+        },
       ),
     );
   }
