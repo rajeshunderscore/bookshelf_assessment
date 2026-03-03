@@ -32,6 +32,21 @@ class BooksRepository {
       return null;
     }
   }
+  Future<List<BookModel>?> searchBooks(String query) async {
+    try {
+      final response = await _dioHandler.makeRequest(
+        endpoint: '/books/search',
+        method: RequestMethod.get,
+        queryParameters: {'q': query},
+      );
+      if (response == null) return null;
+      return (response as List<dynamic>)
+          .map((json) => BookModel.fromJson(json as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return null;
+    }
+  }
 
   // ─── YOUR CODE BELOW ───
 

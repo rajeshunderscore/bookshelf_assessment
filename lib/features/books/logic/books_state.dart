@@ -2,6 +2,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../data/models/book_model.dart';
+enum BooksStatus { initial, loading, loaded, error }
 
 // ╔══════════════════════════════════════════════════════════════════════╗
 // ║  TASK 2 (Part A): State Class Implementation                        ║
@@ -26,4 +27,30 @@ import '../data/models/book_model.dart';
 
 // TODO: Implement BooksStatus enum
 
+class BooksState extends Equatable {
+  final BooksStatus status;
+  final List<BookModel> books;
+  final String? errorMessage;
+
+  const BooksState({
+    this.status = BooksStatus.initial,
+    this.books = const [],
+    this.errorMessage,
+  });
+
+  BooksState copyWith({
+    BooksStatus? status,
+    List<BookModel>? books,
+    String? errorMessage,
+  }) {
+    return BooksState(
+      status: status ?? this.status,
+      books: books ?? this.books,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
+  }
+
+  @override
+  List<Object?> get props => [status, books, errorMessage];
+}
 // TODO: Implement BooksState class

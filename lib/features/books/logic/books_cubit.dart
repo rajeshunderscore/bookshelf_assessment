@@ -32,3 +32,16 @@ import 'books_state.dart';
 // ─── YOUR CODE BELOW ───
 
 // TODO: Implement BooksCubit class
+class BooksCubit  extends Cubit<BooksState>{
+  final BooksRepository _repository;
+  BooksCubit(this._repository) :super(const BooksState());
+  Future<void> loadBooks() async {
+    emit(state.copyWith(status: BooksStatus.loading));
+    final books = await _repository.getBooks();
+    if(books != null){
+      emit(state.copyWith(status: BooksStatus.loaded,books: books));
+    }else{
+      emit(state.copyWith(status: BooksStatus.error,errorMessage: 'Failed to load books'));
+  }
+  }
+}
