@@ -29,17 +29,71 @@ import '../widgets/book_card.dart';
 // PREREQUISITE: Complete Tasks 1, 2, and 3 before starting this task.
 //
 // ─── YOUR CODE BELOW ───
-
 class BooksListScreen extends StatelessWidget {
   const BooksListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement this screen
-    return const Scaffold(
-      body: Center(
-        child: Text('Task 4: Implement BooksListScreen'),
-      ),
+    return Scaffold(
+      body: BlocBuilder<BooksCubit, BooksState>(
+        builder: (context, state) {
+          // Initial state — trigger the load
+          if (state.status == BooksStatus.initial) {
+            context.read<BooksCubit>().loadBooks();
+            return const SizedBox.shrink();
+          }
+
+          // Loading state — show spinner
+          if (state.status == BooksStatus.loading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          // Error state — show message + retry
+          if (state.status == BooksStatus.error) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.errorMessage ?? 'Something went wrong',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () =>
+                        context.read<BooksCubit>().loadBooks(),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          // Loaded state — show list
+          return ListView.builder(
+            itemCount: state.books.length,
+            itemBuilder: (context, index) {
+              return BookCard(book: state.books[index]);
+            },
+          );
+        },
+      )
     );
   }
 }
+
+// class BooksListScreen extends StatelessWidget {
+//   const BooksListScreen({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     // TODO: Implement this screen
+//     return const Scaffold(
+//       body: Center(
+//         child: Text('Task 4: Implement BooksListScreen'),
+//       ),
+//     );
+//   }
+// }

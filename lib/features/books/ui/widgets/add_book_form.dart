@@ -54,16 +54,66 @@ class AddBookForm extends StatefulWidget {
 
 class _AddBookFormState extends State<AddBookForm> {
   // TODO: Declare GlobalKey<FormState>
+    final _formKey = GlobalKey<FormState>();
+
   // TODO: Declare TextEditingControllers
+  late final TextEditingController _titleController;
+  late final TextEditingController _authorController;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController();
+    _authorController = TextEditingController();
+  }
 
   // TODO: Implement dispose()
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _authorController.dispose();
+    super.dispose();
+  }
+
+  // TODO: Implement form UI
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement form UI
-    return const Scaffold(
-      body: Center(
-        child: Text('Task 5: Implement AddBookForm'),
+    return Form(
+      key: _formKey,
+      child: Column(
+        children: <Widget>[
+          TextFormField(
+                controller: _titleController,
+                decoration: const InputDecoration(labelText: 'Title'),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a title';
+                  }
+                  return null;
+                },
+              ),
+          TextFormField(
+                controller: _authorController,
+                decoration: const InputDecoration(labelText: 'Author'),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter an author';
+                  }
+                  return null;
+                },
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Adding Book...')),
+                    );
+                  }
+                },
+                child: const Text('Submit'),
+              ),
+        ],
       ),
     );
   }

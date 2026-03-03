@@ -10,7 +10,6 @@ import '../models/book_model.dart';
 // ║  REFERENCE: See ProductsRepository in                                ║
 // ║    lib/features/products/data/repositories/products_repository.dart  ║
 // ╚══════════════════════════════════════════════════════════════════════╝
-
 class BooksRepository {
   final DioHandler _dioHandler;
 
@@ -33,6 +32,7 @@ class BooksRepository {
     }
   }
 
+
   // ─── YOUR CODE BELOW ───
 
   // TODO: Implement searchBooks(String query) method
@@ -45,4 +45,21 @@ class BooksRepository {
   // - Use try/catch and return null on error
   //
   // Hint: Use the queryParameters parameter of makeRequest()
+  
+  Future<List<BookModel>?> searchBooks(String query) async {
+    try {
+      final response = await _dioHandler.makeRequest(
+        endpoint: '/books/search',
+        method: RequestMethod.get,
+        queryParameters: {'q': query},
+      );
+      if (response == null) return null;
+      return (response as List<dynamic>)
+          .map((json) => BookModel.fromJson(json as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return null;
+    }
+  }
 }
+
