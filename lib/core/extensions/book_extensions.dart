@@ -19,14 +19,14 @@ extension BookModelExtensions on BookModel {
   /// Returns "X.X / 5.0" formatted string.
   /// Example: if rating is 4.5, returns "4.5 / 5.0"
   /// Example: if rating is 3.0, returns "3.0 / 5.0"
-  String get formattedRating => throw UnimplementedError();
+  String get formattedRating => "${rating.toStringAsFixed(1)} / 5";
 
   /// Returns true if this book's rating is 4.0 or above.
-  bool get isHighlyRated => throw UnimplementedError();
+  bool get isHighlyRated => rating>=4.0;
 
   /// Returns the publication year as an int.
   /// Example: if publishedAt is DateTime(2008, 8, 1), returns 2008
-  int get publicationYear => throw UnimplementedError();
+  int get publicationYear => publishedAt.year;
 }
 
 // ─── Extension on List<BookModel> ───
