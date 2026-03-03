@@ -36,9 +36,42 @@ class BooksListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // TODO: Implement this screen
-    return const Scaffold(
-      body: Center(
-        child: Text('Task 4: Implement BooksListScreen'),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Books'),
+      ),
+      body: BlocBuilder<BooksCubit, BooksState>(
+        builder: (context, state) {
+          if(state.status == BooksStatus.initial) {
+            context.read<BooksCubit>().loadBooks();
+            return const SizedBox.shrink();
+          }else if (state.status == BooksStatus.loading){
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }else if(state.status==BooksStatus.error){
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children:[
+                  TextButton(
+                    onPressed:()=>context.read<BooksCubit>().loadBooks(),
+                    child:const Text('Retry'),
+                  ),
+                  Text(state.errorMessage??'Unknown error'),
+                ],
+              ),
+            );
+          } else if(state.status == BooksStatus.loaded) {
+            return ListView.builder(
+              itemBuilder: (context, index) {
+                return BookCard(book: state.books[index]);
+              },
+              itemCount: state.books.length,
+            );
+          }
+          return const SizedBox.shrink();
+        },
       ),
     );
   }

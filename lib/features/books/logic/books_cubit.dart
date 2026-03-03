@@ -32,3 +32,46 @@ import 'books_state.dart';
 // ─── YOUR CODE BELOW ───
 
 // TODO: Implement BooksCubit class
+class BooksCubit extends Cubit<BooksState>{
+  final BooksRepository _repository;
+
+  BooksCubit(this._repository) : super(const BooksState());
+
+  Future<void> loadBooks() async {
+    final books = await _repository.getBooks();
+
+    emit(state.copyWith(status: BooksStatus.loading));
+
+    if (books != null) {
+      emit(state.copyWith(
+        status:BooksStatus.loaded,
+        books:books,
+      ));
+    } else {
+      emit(state.copyWith(
+        status:BooksStatus.error,
+        errorMessage:'Failed to load Books',
+      ));
+    }
+  }
+
+  Future<void> searchBooks(String query) async {
+    final books=await _repository.searchBooks(query);
+
+    emit(state.copyWith(status: BooksStatus.loading));
+
+    if (books!=null) {
+      emit(state.copyWith(
+        status:BooksStatus.loaded,
+        books:books,
+      ));
+    } else {
+      emit(state.copyWith(
+        status:BooksStatus.error,
+        errorMessage:'Search failed',
+      ));
+    }
+  }
+}
+
+  
