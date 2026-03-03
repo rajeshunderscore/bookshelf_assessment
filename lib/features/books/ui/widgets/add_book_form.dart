@@ -53,17 +53,93 @@ class AddBookForm extends StatefulWidget {
 }
 
 class _AddBookFormState extends State<AddBookForm> {
-  // TODO: Declare GlobalKey<FormState>
-  // TODO: Declare TextEditingControllers
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _authorController = TextEditingController();
+  final TextEditingController _ratingController = TextEditingController();
 
-  // TODO: Implement dispose()
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _authorController.dispose();
+    _ratingController.dispose();
+    super.dispose();
+  }
+
+  void _onAddPressed() {
+    if (_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Book added successfully!')),
+      );
+      
+      _titleController.clear();
+      _authorController.clear();
+      _ratingController.clear();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement form UI
-    return const Scaffold(
-      body: Center(
-        child: Text('Task 5: Implement AddBookForm'),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Add Book')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _titleController,
+                decoration: const InputDecoration(labelText: 'Title'),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Title is required';
+                  }
+                  if (value.trim().length < 3) {
+                    return 'Title must be at least 3 characters';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _authorController,
+                decoration: const InputDecoration(labelText: 'Author'),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Author is required';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _ratingController,
+                decoration: const InputDecoration(labelText: 'Rating'),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Rating is required';
+                  }
+                  final parsed = double.tryParse(value.trim());
+                  if (parsed == null) {
+                    return 'Enter a valid number';
+                  }
+                  if (parsed < 1.0 || parsed > 5.0) {
+                    return 'Rating must be between 1.0 and 5.0';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: _onAddPressed,
+                child: const Text('Add Book'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

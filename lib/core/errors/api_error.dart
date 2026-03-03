@@ -1,3 +1,4 @@
+// ...existing code...
 /// Sealed error hierarchy for API error handling.
 /// Used in the BONUS task (Task 7).
 ///
@@ -30,3 +31,5 @@ class UnknownError extends ApiError {
   final Object? cause;
   const UnknownError([this.cause]);
 }
+
+
