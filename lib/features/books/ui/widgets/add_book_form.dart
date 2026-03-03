@@ -53,18 +53,73 @@ class AddBookForm extends StatefulWidget {
 }
 
 class _AddBookFormState extends State<AddBookForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
+  final _authorController = TextEditingController();
+  final _ratingController = TextEditingController();
+
   // TODO: Declare GlobalKey<FormState>
   // TODO: Declare TextEditingControllers
 
   // TODO: Implement dispose()
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _authorController.dispose();
+    _ratingController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     // TODO: Implement form UI
-    return const Scaffold(
-      body: Center(
-        child: Text('Task 5: Implement AddBookForm'),
-      ),
+    return Form(
+      key: _formKey,
+      child: Column(
+        children: [
+          TextFormField(
+            controller: _titleController,
+            decoration: const InputDecoration(
+              labelText: 'Enter title'
+            ),
+            validator: (value){
+              if(value==null){ return "Title is required";}
+              else if(value.length<3) {return "Title must be at least 3 characters";}
+              return null;
+            },
+          ),
+          TextFormField(
+            controller: _authorController,
+            decoration: const InputDecoration(
+              labelText: 'Enter Author Name'
+            ),
+            validator: (value){
+              if(value==null){ return "Author name is required";}
+              return null;
+            },
+          ),
+          TextFormField(
+            controller: _ratingController,
+            decoration: const InputDecoration(
+              labelText: 'Enter rating'
+            ),
+            validator: (value){
+              if(value==null){ return "Rating is required";}
+              final rating = double.tryParse(value);
+              if(rating==null) {return "Enter a Valid Number";}
+              else if(rating<1.0||rating>5.0) {return "Rating must be between 1.0 and 5.0";}
+              return null;
+            },
+          ),
+          ElevatedButton(onPressed: () {
+            if(_formKey.currentState!.validate()) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Book Added Successfully!')),
+              );
+            }
+          }, child: const Text('Add Book'),)
+        ],
+      )
     );
   }
 }

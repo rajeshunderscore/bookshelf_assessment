@@ -1,43 +1,78 @@
 // ignore_for_file: unused_import
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 
-// ╔══════════════════════════════════════════════════════════════════════╗
-// ║  TASK 1: JSON Model Implementation (15 marks)                       ║
-// ║                                                                      ║
-// ║  Implement the BookModel class below.                                ║
-// ║                                                                      ║
-// ║  REFERENCE: See ProductModel in                                      ║
-// ║    lib/features/products/data/models/product_model.dart              ║
-// ╚══════════════════════════════════════════════════════════════════════╝
-//
-// The API returns this JSON shape:
-// {
-//   "id": 1,
-//   "title": "Clean Code",
-//   "author_name": "Robert C. Martin",
-//   "published_at": "2008-08-01",
-//   "rating": 4.5,
-//   "tags": ["programming", "best-practices"],
-//   "cover_image_url": null,
-//   "is_available": true,
-//   "borrow_count": 142
-// }
-//
-// Requirements:
-// 1. Declare all fields with correct Dart types
-//    - Note: "cover_image_url" can be null
-//    - Note: "published_at" is a date string → store as DateTime
-//    - Note: "rating" can come as int OR double from JSON (e.g., 4 or 4.5)
-//    - Note: "tags" is a list of strings
-//
-// 2. Implement factory BookModel.fromJson(Map<String, dynamic> json)
-//
-// 3. Implement Map<String, dynamic> toJson()
-//
-// 4. Extend Equatable and override props
-//
-// 5. Implement copyWith method
-//
-// ─── YOUR CODE BELOW ───
 
-// TODO: Implement BookModel class
+class BookModel extends Equatable{
+  final int id;
+  final String title;
+  final String authorName;
+  final DateTime publishedAt;
+  final double rating;
+  final List<String> tags;
+  final String? coverImageUrl ;
+  final bool isAvailable;
+  final int borrowCount;
+
+  const BookModel({
+    required this.id,
+    required this.title,
+    required this.authorName,
+    required this.borrowCount,
+    required this.rating,
+    required this.isAvailable,
+    required this.publishedAt,
+    this.coverImageUrl,
+    required this.tags,
+  });
+
+  factory BookModel.fromJson(Map<String, dynamic> json) {
+    return BookModel(
+      id: json['id'] as int,
+      title: json['title'] as String,
+      rating: (json['rating'] as num).toDouble(),
+      authorName: json['author_name'] as String,
+      isAvailable: json['is_available'] as bool,
+      borrowCount: json['borrow_count'] as int,
+      publishedAt: DateTime.parse(json['published_at'] as String),
+      coverImageUrl: json['cover_image_url'] as String?,
+      tags: json['tags'] as List<String>,
+    );
+  }
+  Map<String,dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'rating': rating,
+        'author_name': authorName,
+        'is_available': isAvailable,
+        'borrow_count': borrowCount,
+        'published_at': publishedAt,
+        'cover_image_url': coverImageUrl,
+        'tags': tags,
+  };
+BookModel copyWith({
+  int? id,
+  String? title,
+  String? authorName,
+  DateTime? publishedAt,
+  double? rating,
+  List<String>? tags,
+  String? coverImageUrl ,
+  bool? isAvailable,
+  int? borrowCount,
+  }) {
+    return BookModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      authorName: authorName ?? this.authorName,
+      publishedAt: publishedAt ?? this.publishedAt,
+      rating: rating ?? this.rating,
+      tags: tags ?? this.tags,
+      coverImageUrl: coverImageUrl ?? this.coverImageUrl,
+      isAvailable: isAvailable ?? this.isAvailable,
+      borrowCount: borrowCount ?? this.borrowCount,
+    );
+  }
+  @override
+  List<Object?> get props => [id, title, authorName, publishedAt, rating, tags, coverImageUrl, isAvailable, borrowCount];
+}
