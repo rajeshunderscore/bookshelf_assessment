@@ -45,4 +45,24 @@ class BooksRepository {
   // - Use try/catch and return null on error
   //
   // Hint: Use the queryParameters parameter of makeRequest()
+
+  Future<List<BookModel>?> searchBooks(String query) async {
+    try {
+      final response = await _dioHandler.makeRequest(
+        endpoint: '/books',
+        method: RequestMethod.get,
+        queryParameters: {'title':query},
+      );
+      if (response == null) return null;
+      final res = (response as List<dynamic>)
+          .map((json) => BookModel.fromJson(json as Map<String, dynamic>))
+          .toList();
+      if(res.isEmpty){
+        return [];
+      }
+      return res;
+    } catch (_) {
+      return null;
+    }
+  }
 }

@@ -1,4 +1,5 @@
 // ignore_for_file: unused_import
+import 'package:bookshelf_assessment/features/products/ui/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -36,10 +37,53 @@ class BooksListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // TODO: Implement this screen
-    return const Scaffold(
-      body: Center(
-        child: Text('Task 4: Implement BooksListScreen'),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Books'),
+        backgroundColor: Color.fromARGB(255, 88, 56, 65),
+        foregroundColor: Colors.white,
       ),
+      body: BlocBuilder<BooksCubit, BooksState>(
+        builder: (context, state){
+          if(state.status==BooksStatus.initial){
+            context.read<BooksCubit>().loadBooks();
+            return const SizedBox.shrink();
+          }
+
+          if(state.status == BooksStatus.loading){
+            return const Center(child:CircularProgressIndicator());
+          }
+
+          if(state.status ==BooksStatus.error){
+            return Center(child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.errorMessage ?? 'Something went wrong',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () =>
+                        context.read<BooksCubit>().loadBooks(),
+                    child: const Text('Retry'),
+                  ),
+              ],
+            ),);
+          }
+
+          return ListView.builder(
+            itemCount: state.books.length,
+            itemBuilder: (context, index){
+              return ProductCard(product: state.books[index]);
+            },
+          );
+
+        },
+      ),
+       
     );
   }
 }
